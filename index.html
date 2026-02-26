@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoPay Campus — UPI for your campus. But on-chain.</title>
+    <meta name="description"
+        content="AlgoPay Campus: blockchain-powered campus payments on Algorand. Near-zero fees, 3.3s finality.">
+    <!-- SEO & Social -->
+    <meta name="theme-color" content="#07070a">
+    <meta name="author" content="AlgoPay Campus">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://algopay-campus.vercel.app/">
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AlgoPay Campus — UPI for your campus. But on-chain.">
+    <meta property="og:description"
+        content="Blockchain-powered campus payments on Algorand. Near-zero fees, 3.3s finality. No bank. No middleman.">
+    <meta property="og:url" content="https://algopay-campus.vercel.app/">
+    <meta property="og:site_name" content="AlgoPay Campus">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AlgoPay Campus — UPI for your campus. But on-chain.">
+    <meta name="twitter:description"
+        content="Blockchain-powered campus payments on Algorand. Near-zero fees, 3.3s finality.">
+    <!-- Favicon (inline SVG) -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563ff'/%3E%3Cstop offset='100%25' stop-color='%2300d4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='url(%23g)'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='18' font-family='sans-serif' font-weight='900' fill='white'%3EA%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        :root {
+            --bg: #07070a;
+            --card: #0f0f16;
+            --blue: #2563ff;
+            --cyan: #00d4ff;
+            --mint: #00ffb3;
+            --red: #ff4455;
+            --text: #f0f0f5;
+            --muted: #6b7280;
+            --dim: #2a2a3a;
+            --border: rgba(255, 255, 255, .07);
+            --head: 'Outfit', sans-serif;
+            --serif: 'Instrument Serif', serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            cursor: none
+        }
+
+        html.touch,
+        html.touch * {
+            cursor: auto !important
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--head);
+            overflow-x: hidden;
+            cursor: none
+        }
+
+        a,
+        button {
+            cursor: none;
+            text-decoration: none;
+            color: inherit
+        }
+
+        ::selection {
+            background: rgba(37, 99, 255, .3);
+            color: #fff
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar {
+            width: 4px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg)
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--blue);
+            border-radius: 4px
+        }
+
+        /* ── Cursor ── */
+        #dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 99999;
+            pointer-events: none;
+            width: 8px;
+            height: 8px;
+            background: #fff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference
+        }
+
+        #ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 99998;
+            pointer-events: none;
+            width: 36px;
+            height: 36px;
+            border: 1.5px solid rgba(0, 212, 255, .5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width .25s, height .25s, border-color .25s
+        }
+
+        body.hov #ring {
+            width: 54px;
+            height: 54px;
+            border-color: var(--cyan)
+        }
+
+        /* ── Progress ── */
+        #bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            width: 0;
+            background: linear-gradient(90deg, var(--blue), var(--cyan));
+            z-index: 9999;
+            pointer-events: none
+        }
+
+        /* ── Noise ── */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9997;
+            opacity: .022;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 200px
+        }
+
+        /* ── Particle canvas ── */
+        #canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: .4
+        }
+
+        /* ── Nav ── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 18px 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background .4s, backdrop-filter .4s, border-color .4s;
+            border-bottom: 1px solid transparent
+        }
+
+        nav.scrolled {
+            background: rgba(7, 7, 10, .92);
+            backdrop-filter: blur(20px);
+            border-color: var(--border)
+        }
+
+        .nav-logo {
+            font-weight: 900;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .nav-mark {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .72rem
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px
+        }
+
+        .nav-links a {
+            font-size: .82rem;
+            color: var(--muted);
+            font-weight: 500;
+            transition: color .2s
+        }
+
+        .nav-links a:hover {
+            color: var(--text)
+        }
+
+        .nav-btn {
+            padding: 7px 20px;
+            border-radius: 100px;
+            background: var(--blue);
+            color: #fff !important;
+            font-size: .8rem;
+            font-weight: 700;
+            border: none;
+            transition: transform .2s, box-shadow .2s
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 24px rgba(37, 99, 255, .5)
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            padding: 6px;
+            z-index: 1001
+        }
+
+        .hamburger span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: var(--text);
+            border-radius: 2px;
+            transition: transform .3s, opacity .3s
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px)
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px)
+        }
+
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: rgba(7, 7, 10, .96);
+            backdrop-filter: blur(24px);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px
+        }
+
+        .mobile-menu.open {
+            display: flex
+        }
+
+        .mobile-menu a {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--muted);
+            transition: color .2s
+        }
+
+        .mobile-menu a:hover {
+            color: var(--text)
+        }
+
+        /* ── Intro Hex Zoom ── */
+        #intro-wrap {
+            height: 400vh;
+            position: relative;
+            transition: height .4s ease-out
+        }
+
+        #intro-wrap.collapsed {
+            height: 0;
+            overflow: hidden
+        }
+
+        #intro-stage {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            overflow: hidden
+        }
+
+        #introHex {
+            width: 120px;
+            height: 138px;
+            will-change: transform;
+            filter: drop-shadow(0 0 12px rgba(0, 212, 255, .5)) drop-shadow(0 0 40px rgba(0, 212, 255, .15));
+            z-index: 2
+        }
+
+        #introHex polygon {
+            fill: none;
+            stroke: var(--cyan);
+            stroke-width: 1.5
+        }
+
+        .intro-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            z-index: 3
+        }
+
+        .intro-title {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 900;
+            letter-spacing: -2px;
+            text-align: center;
+            line-height: 1
+        }
+
+        .intro-title .serif {
+            font-family: var(--serif);
+            font-style: italic;
+            font-weight: 400;
+            color: var(--cyan)
+        }
+
+        .intro-sub {
+            font-size: .72rem;
+            color: var(--muted);
+            font-family: var(--mono);
+            letter-spacing: 2px;
+            text-transform: uppercase
+        }
+
+        .intro-scroll {
+            position: absolute;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: var(--muted);
+            font-size: .6rem;
+            font-family: var(--mono);
+            letter-spacing: 2px
+        }
+
+        .intro-scroll .scroll-line {
+            width: 1px;
+            height: 36px;
+            background: linear-gradient(to bottom, var(--cyan), transparent);
+            animation: pulse-line 2s infinite
+        }
+
+        #intro-stage.done {
+            display: none
+        }
+
+        #intro-wrap.collapsed #intro-stage {
+            display: none
+        }
+
+        /* ── Pin System ── */
+        .pin-wrap {
+            position: relative
+        }
+
+        .pin-stage {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden
+        }
+
+        /* ── Marquee ── */
+        .marquee-wrap {
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+            padding: 20px 0
+        }
+
+        .marquee-track {
+            display: flex;
+            white-space: nowrap;
+            will-change: transform
+        }
+
+        .marquee-text {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -3px;
+            padding: 0 24px;
+            flex-shrink: 0;
+            color: transparent;
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, .12)
+        }
+
+        .marquee-text.filled {
+            -webkit-text-stroke: 0;
+            color: var(--cyan);
+            opacity: .15
+        }
+
+        .marquee-tilt {
+            transform: rotate(-2deg);
+            margin: -10px 0
+        }
+
+        .marquee-tilt-r {
+            transform: rotate(2deg);
+            margin: -10px 0
+        }
+
+        /* ── Hero ── */
+        #hero-wrap {
+            height: 250vh
+        }
+
+        #hero-stage {
+            background: var(--bg)
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            transition: transform .05s linear, opacity .05s linear
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 16px 5px 10px;
+            border-radius: 100px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, .03);
+            font-size: .68rem;
+            color: var(--cyan);
+            font-family: var(--mono);
+            letter-spacing: .5px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp .8s .3s forwards
+        }
+
+        .live {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--mint);
+            box-shadow: 0 0 8px var(--mint);
+            animation: blink 1.8s infinite
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .3
+            }
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .hero-h1 {
+            font-size: clamp(3.5rem, 10vw, 9rem);
+            font-weight: 900;
+            line-height: .9;
+            letter-spacing: -4px;
+            overflow: hidden
+        }
+
+        .hero-h1 .word {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(100%);
+            animation: wordUp .7s forwards
+        }
+
+        .hero-h1 .serif {
+            font-family: var(--serif);
+            font-style: italic;
+            color: var(--cyan);
+            font-weight: 400
+        }
+
+        @keyframes wordUp {
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .hero-sub {
+            font-size: clamp(.9rem, 1.8vw, 1.15rem);
+            color: var(--muted);
+            max-width: 440px;
+            line-height: 1.7;
+            opacity: 0;
+            animation: fadeUp .8s 1.2s forwards
+        }
+
+        .hero-sub b {
+            color: var(--text);
+            font-weight: 600
+        }
+
+        .scroll-cue {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: .6rem;
+            font-family: var(--mono);
+            letter-spacing: 2px;
+            opacity: 0;
+            animation: fadeUp .8s 1.6s forwards
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 44px;
+            background: linear-gradient(to bottom, var(--cyan), transparent);
+            animation: pulse-line 2s infinite
+        }
+
+        @keyframes pulse-line {
+            0% {
+                transform: scaleY(0);
+                transform-origin: top
+            }
+
+            50% {
+                transform: scaleY(1);
+                transform-origin: top
+            }
+
+            51% {
+                transform-origin: bottom
+            }
+
+            100% {
+                transform: scaleY(0);
+                transform-origin: bottom
+            }
+        }
+
+        /* ── Hex BG ── */
+        .hex-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none
+        }
+
+        /* ── Problem ── */
+        #prob-wrap {
+            height: 350vh
+        }
+
+        #prob-stage {
+            background: var(--bg)
+        }
+
+        .prob-inner {
+            max-width: 1100px;
+            width: 100%;
+            padding: 0 48px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center
+        }
+
+        .sec-tag {
+            display: inline-block;
+            font-size: .65rem;
+            font-family: var(--mono);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 16px;
+            padding: 4px 12px;
+            border: 1px solid rgba(0, 212, 255, .2);
+            border-radius: 100px
+        }
+
+        .prob-title {
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: 1.05;
+            margin-bottom: 24px
+        }
+
+        .prob-title .serif {
+            font-family: var(--serif);
+            font-style: italic;
+            font-weight: 400;
+            color: var(--red)
+        }
+
+        .prob-desc {
+            font-size: .95rem;
+            color: var(--muted);
+            line-height: 1.7
+        }
+
+        .pain-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px
+        }
+
+        .pain-card {
+            padding: 20px 22px;
+            border-radius: 16px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            transition: border-color .3s, transform .4s;
+            opacity: 0;
+            transform: translateX(80px)
+        }
+
+        .pain-card.visible {
+            opacity: 1;
+            transform: translateX(0)
+        }
+
+        .pain-card:hover {
+            border-color: rgba(255, 68, 85, .2);
+            transform: translateX(5px)
+        }
+
+        .pain-icon {
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            margin-top: 1px
+        }
+
+        .pain-card h4 {
+            font-size: .88rem;
+            font-weight: 700;
+            margin-bottom: 4px
+        }
+
+        .pain-card p {
+            font-size: .78rem;
+            color: var(--muted);
+            line-height: 1.5
+        }
+
+        /* ── How It Works ── */
+        #howto-wrap {
+            height: 250vh
+        }
+
+        #howto-stage {
+            background: var(--bg)
+        }
+
+        /* ── How-To Section ── */
+        .howto-inner {
+            max-width: 1100px;
+            width: 100%;
+            padding: 0 48px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center
+        }
+
+        .howto-left {
+            display: flex;
+            flex-direction: column;
+            gap: 28px
+        }
+
+        .howto-title {
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: 1.05
+        }
+
+        .howto-title .serif {
+            font-family: var(--serif);
+            font-style: italic;
+            font-weight: 400;
+            color: var(--cyan)
+        }
+
+        .howto-step {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 18px 20px;
+            border-radius: 16px;
+            border: 1px solid transparent;
+            opacity: .25;
+            transform: translateX(-10px);
+            transition: all .5s cubic-bezier(.22, 1, .36, 1)
+        }
+
+        .howto-step.active {
+            opacity: 1;
+            transform: translateX(0);
+            background: rgba(37, 99, 255, .05);
+            border-color: rgba(37, 99, 255, .15)
+        }
+
+        .step-num {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            background: rgba(37, 99, 255, .1);
+            border: 1px solid rgba(37, 99, 255, .2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--mono);
+            font-size: .85rem;
+            font-weight: 700;
+            color: var(--cyan);
+            transition: all .4s
+        }
+
+        .howto-step.active .step-num {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(37, 99, 255, .4)
+        }
+
+        .step-info h4 {
+            font-size: .95rem;
+            font-weight: 700;
+            margin-bottom: 4px
+        }
+
+        .step-info p {
+            font-size: .8rem;
+            color: var(--muted);
+            line-height: 1.6
+        }
+
+        /* ── Phone Mockup ── */
+        .phone-wrap {
+            display: flex;
+            justify-content: center;
+            position: relative
+        }
+
+        .phone {
+            width: 250px;
+            height: 500px;
+            border-radius: 36px;
+            background: #0a0a12;
+            border: 1.5px solid rgba(255, 255, 255, .1);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, .6), 0 0 60px rgba(37, 99, 255, .15);
+            position: relative;
+            overflow: hidden
+        }
+
+        .phone-notch {
+            width: 70px;
+            height: 5px;
+            background: rgba(255, 255, 255, .1);
+            border-radius: 3px;
+            margin: 0 auto 10px;
+            z-index: 5;
+            position: relative
+        }
+
+        .phone-body {
+            flex: 1;
+            position: relative;
+            border-radius: 22px;
+            overflow: hidden
+        }
+
+        .pscreen {
+            position: absolute;
+            inset: 0;
+            border-radius: 22px;
+            background: #07070a;
+            border: 1px solid rgba(255, 255, 255, .04);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity .5s, transform .5s;
+            pointer-events: none
+        }
+
+        .pscreen.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto
+        }
+
+        /* Screen 1: Wallet */
+        .ps-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+            box-shadow: 0 8px 30px rgba(37, 99, 255, .3)
+        }
+
+        .ps-heading {
+            font-size: 1rem;
+            font-weight: 800;
+            text-align: center
+        }
+
+        .ps-sub {
+            font-size: .65rem;
+            color: var(--muted);
+            text-align: center;
+            font-family: var(--mono);
+            line-height: 1.5
+        }
+
+        .ps-addr {
+            font-size: .55rem;
+            font-family: var(--mono);
+            color: var(--dim);
+            background: rgba(255, 255, 255, .03);
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, .05);
+            width: 100%;
+            text-align: center;
+            word-break: break-all
+        }
+
+        .ps-connect-btn {
+            margin-top: 8px;
+            padding: 10px 28px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--blue), #1a8fff);
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 6px 24px rgba(37, 99, 255, .35);
+            letter-spacing: .5px
+        }
+
+        /* Screen 2: QR Scan */
+        .qr-frame {
+            width: 120px;
+            height: 120px;
+            border: 2px solid var(--cyan);
+            border-radius: 14px;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(7, 1fr);
+            gap: 2px;
+            padding: 8px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 212, 255, .15)
+        }
+
+        .qr-cell {
+            border-radius: 2px;
+            background: var(--cyan)
+        }
+
+        .qr-cell.off {
+            background: transparent
+        }
+
+        .qr-scanline {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            box-shadow: 0 0 12px var(--cyan);
+            animation: scanline 2s ease-in-out infinite
+        }
+
+        @keyframes scanline {
+
+            0%,
+            100% {
+                top: 10px
+            }
+
+            50% {
+                top: calc(100% - 12px)
+            }
+        }
+
+        .ps-target {
+            font-size: .6rem;
+            font-family: var(--mono);
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .ps-amount {
+            font-size: 1.3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff, var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        /* Screen 3: Done */
+        .ps-check {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00c853, #00e676);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 8px 30px rgba(0, 200, 83, .3);
+            margin-bottom: 6px
+        }
+
+        .ps-txid {
+            font-size: .5rem;
+            font-family: var(--mono);
+            color: var(--dim);
+            background: rgba(255, 255, 255, .03);
+            padding: 5px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, .05);
+            width: 100%;
+            text-align: center;
+            word-break: break-all
+        }
+
+        .ps-detail {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: .6rem;
+            font-family: var(--mono);
+            color: var(--muted)
+        }
+
+        .ps-detail .val {
+            color: var(--text);
+            font-weight: 600
+        }
+
+        /* ── Features ── */
+        #feat-wrap {
+            height: 350vh
+        }
+
+        #feat-stage {
+            background: var(--bg)
+        }
+
+        .feat-inner {
+            max-width: 1100px;
+            width: 100%;
+            padding: 0 48px
+        }
+
+        .feat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px
+        }
+
+        .feat-title {
+            font-size: clamp(2rem, 4.5vw, 3.8rem);
+            font-weight: 900;
+            letter-spacing: -2px
+        }
+
+        .feat-title .serif {
+            font-family: var(--serif);
+            font-style: italic;
+            color: var(--cyan)
+        }
+
+        .feat-sub {
+            color: var(--muted);
+            font-size: .9rem;
+            max-width: 280px;
+            line-height: 1.6
+        }
+
+        .feat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px
+        }
+
+        .feat-card {
+            padding: 26px;
+            border-radius: 18px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: border-color .3s, transform .7s cubic-bezier(.22, 1, .36, 1), opacity .7s;
+            opacity: 0;
+            transform: translateY(60px) rotate(3deg)
+        }
+
+        .feat-card.visible {
+            opacity: 1;
+            transform: translateY(0) rotate(0deg)
+        }
+
+        .feat-card:hover {
+            border-color: rgba(37, 99, 255, .3)
+        }
+
+        .feat-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(37, 99, 255, .09), transparent 55%);
+            opacity: 0;
+            transition: opacity .4s;
+            pointer-events: none
+        }
+
+        .feat-card:hover::before {
+            opacity: 1
+        }
+
+        .feat-card.wide {
+            grid-column: span 2
+        }
+
+        .feat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(37, 99, 255, .15), rgba(0, 212, 255, .06));
+            border: 1px solid rgba(37, 99, 255, .15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 18px
+        }
+
+        .feat-card h3 {
+            font-size: .95rem;
+            font-weight: 800;
+            margin-bottom: 8px
+        }
+
+        .feat-card p {
+            font-size: .8rem;
+            color: var(--muted);
+            line-height: 1.65
+        }
+
+        .feat-chip {
+            display: inline-block;
+            margin-top: 12px;
+            font-size: .62rem;
+            font-family: var(--mono);
+            color: var(--cyan);
+            padding: 2px 9px;
+            border: 1px solid rgba(0, 212, 255, .15);
+            border-radius: 100px
+        }
+
+        /* ── Stats ── */
+        #stats-wrap {
+            height: 300vh
+        }
+
+        #stats-stage {
+            background: var(--bg)
+        }
+
+        .stats-inner {
+            max-width: 1100px;
+            width: 100%;
+            padding: 0 48px;
+            text-align: center
+        }
+
+        .stats-title {
+            font-size: clamp(2.5rem, 6vw, 5.5rem);
+            font-weight: 900;
+            letter-spacing: -3px;
+            margin-bottom: 52px
+        }
+
+        .stats-title .serif {
+            font-family: var(--serif);
+            font-style: italic;
+            color: var(--cyan)
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px
+        }
+
+        .stat-card {
+            padding: 28px 20px;
+            border-radius: 18px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: transform .3s, border-color .3s;
+            opacity: 0;
+            transform: scale(.85) translateY(30px)
+        }
+
+        .stat-card.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0)
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(0, 212, 255, .2)
+        }
+
+        .stat-card::after {
+            content: '';
+            display: block;
+            height: 2px;
+            margin-top: 14px;
+            background: linear-gradient(90deg, var(--blue), var(--cyan));
+            border-radius: 2px;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .8s cubic-bezier(.22, 1, .36, 1)
+        }
+
+        .stat-card.visible::after {
+            transform: scaleX(1)
+        }
+
+        .stat-val {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, #fff, var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .stat-label {
+            font-size: .78rem;
+            color: var(--muted)
+        }
+
+        .stat-sub {
+            font-size: .65rem;
+            color: var(--dim);
+            font-family: var(--mono);
+            margin-top: 4px
+        }
+
+        /* ── CTA ── */
+        #cta-wrap {
+            height: 200vh
+        }
+
+        #cta-stage {
+            background: var(--bg)
+        }
+
+        .cta-inner {
+            max-width: 860px;
+            width: 100%;
+            padding: 0 48px;
+            text-align: center;
+            position: relative
+        }
+
+        .cta-glow {
+            position: absolute;
+            inset: -100px;
+            background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(37, 99, 255, .07), transparent);
+            pointer-events: none
+        }
+
+        .cta-title {
+            font-size: clamp(3rem, 7vw, 6.5rem);
+            font-weight: 900;
+            letter-spacing: -3px;
+            margin-bottom: 18px
+        }
+
+        .cta-title .serif {
+            font-family: var(--serif);
+            font-style: italic;
+            color: var(--cyan)
+        }
+
+        .cta-desc {
+            font-size: .98rem;
+            color: var(--muted);
+            max-width: 460px;
+            margin: 0 auto 36px;
+            line-height: 1.7
+        }
+
+        .cta-btns {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 48px
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 28px;
+            border-radius: 14px;
+            font-family: var(--head);
+            font-size: .88rem;
+            font-weight: 700;
+            border: none;
+            transition: transform .25s, box-shadow .25s
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--blue), #1a8fff);
+            color: #fff
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 12px 40px rgba(37, 99, 255, .4)
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border)
+        }
+
+        .btn-outline:hover {
+            border-color: var(--cyan);
+            transform: translateY(-2px) scale(1.05)
+        }
+
+        .tech-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center
+        }
+
+        .tech-pill {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            border-radius: 100px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            font-size: .78rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all .3s;
+            opacity: 0;
+            transform: translateY(20px)
+        }
+
+        .tech-pill.visible {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        .tech-pill:hover {
+            border-color: rgba(0, 212, 255, .3);
+            transform: translateY(-2px)
+        }
+
+        .tech-pill span {
+            color: var(--muted);
+            font-size: .62rem;
+            font-family: var(--mono)
+        }
+
+        /* ── Footer ── */
+        footer {
+            padding: 28px 48px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: relative;
+            z-index: 1
+        }
+
+        .foot-logo {
+            font-weight: 800;
+            font-size: .88rem;
+            display: flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .foot-mark {
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            background: linear-gradient(135deg, var(--blue), var(--cyan))
+        }
+
+        footer p {
+            font-size: .72rem;
+            color: var(--muted);
+            font-family: var(--mono)
+        }
+
+        /* ── Reveal base ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(44px);
+            transition: opacity .8s cubic-bezier(.22, 1, .36, 1), transform .8s cubic-bezier(.22, 1, .36, 1)
+        }
+
+        .reveal.in {
+            opacity: 1 !important;
+            transform: none !important
+        }
+
+        .d1 {
+            transition-delay: 80ms
+        }
+
+        .d2 {
+            transition-delay: 160ms
+        }
+
+        .d3 {
+            transition-delay: 240ms
+        }
+
+        .d4 {
+            transition-delay: 320ms
+        }
+
+        .d5 {
+            transition-delay: 400ms
+        }
+
+        @media(max-width:768px) {
+
+            .prob-inner,
+            .sol-inner,
+            .howto-inner {
+                grid-template-columns: 1fr;
+                gap: 40px
+            }
+
+            .feat-grid {
+                grid-template-columns: 1fr
+            }
+
+            .feat-card.wide {
+                grid-column: span 1
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            nav {
+                padding: 14px 20px
+            }
+
+            .nav-links {
+                display: none
+            }
+
+            .hamburger {
+                display: flex
+            }
+
+            .prob-inner,
+            .sol-inner,
+            .howto-inner,
+            .feat-inner,
+            .stats-inner,
+            .cta-inner {
+                padding: 0 20px
+            }
+
+            .phone-wrap {
+                margin-top: 20px
+            }
+
+            footer {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px
+            }
+
+            .hero-h1 {
+                letter-spacing: -2px
+            }
+
+            .marquee-text {
+                font-size: clamp(2rem, 6vw, 4rem) !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="dot"></div>
+    <div id="ring"></div>
+    <div id="bar"></div>
+    <canvas id="canvas"></canvas>
+
+    <nav id="nav">
+        <a href="#" class="nav-logo">
+            <div class="nav-mark">⬡</div>AlgoPay
+        </a>
+        <div class="nav-links">
+            <a href="#prob-wrap">Problem</a>
+            <a href="#feat-wrap">Features</a>
+            <a href="#stats-wrap">Why Algorand</a>
+            <a href="#cta-wrap" class="nav-btn">Demo →</a>
+        </div>
+        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#prob-wrap" class="mob-link">Problem</a>
+        <a href="#howto-wrap" class="mob-link">How It Works</a>
+        <a href="#feat-wrap" class="mob-link">Features</a>
+        <a href="#stats-wrap" class="mob-link">Why Algorand</a>
+        <a href="#cta-wrap" class="mob-link">Demo →</a>
+    </div>
+
+    <!-- ════════ INTRO HEX ZOOM ════════ -->
+    <div id="intro-wrap">
+        <div id="intro-stage">
+            <svg id="introHex" viewBox="0 0 120 138">
+                <polygon points="60,2 116,32 116,106 60,136 4,106 4,32" />
+            </svg>
+            <div class="intro-text" id="introText">
+                <div class="intro-title">Algo<span class="serif">Pay</span></div>
+                <div class="intro-sub">scroll to enter</div>
+            </div>
+            <div class="intro-scroll" id="introScroll">
+                <div class="scroll-line"></div>SCROLL
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ HERO ════════ -->
+    <div class="pin-wrap" id="hero-wrap">
+        <div class="pin-stage" id="hero-stage">
+            <svg class="hex-bg" id="hexSvg" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"
+                preserveAspectRatio="xMidYMid slice">
+                <g id="hrings"></g>
+            </svg>
+            <div class="hero-content" id="hero-content">
+                <div class="hero-badge"><span class="live"></span>BUILT ON ALGORAND TESTNET</div>
+                <div class="hero-h1" id="heroH1"></div>
+                <p class="hero-sub">Send ALGO, split bills, pay on campus. <b>Near-zero fees.</b> 3.3s finality. No
+                    bank. No middleman.</p>
+                <div class="scroll-cue">
+                    <div class="scroll-line"></div>SCROLL
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ MARQUEE 1 ════════ -->
+    <div class="marquee-wrap marquee-tilt" id="mq1">
+        <div class="marquee-track" id="mqTrack1">
+            <span class="marquee-text">AlgoPay Campus</span>
+            <span class="marquee-text filled">• On-Chain Payments •</span>
+            <span class="marquee-text">AlgoPay Campus</span>
+            <span class="marquee-text filled">• On-Chain Payments •</span>
+            <span class="marquee-text">AlgoPay Campus</span>
+            <span class="marquee-text filled">• On-Chain Payments •</span>
+            <span class="marquee-text">AlgoPay Campus</span>
+            <span class="marquee-text filled">• On-Chain Payments •</span>
+        </div>
+    </div>
+
+    <!-- ════════ PROBLEM ════════ -->
+    <div class="pin-wrap" id="prob-wrap">
+        <div class="pin-stage" id="prob-stage">
+            <div class="prob-inner">
+                <div>
+                    <div class="sec-tag reveal">The Problem</div>
+                    <h2 class="prob-title reveal d1">Campus money<br>is <span class="serif">broken</span></h2>
+                    <p class="prob-desc reveal d2">Students transact every day — splitting bills, paying society fees,
+                        buying second-hand books. Cash and UPI work, but there's zero transparency, zero proof, zero
+                        programmability.</p>
+                </div>
+                <div class="pain-list" id="painList">
+                    <div class="pain-card" data-delay="0">
+                        <div class="pain-icon">💸</div>
+                        <div>
+                            <h4>Bill Splitting Hell</h4>
+                            <p>"Who paid for the chai?" No receipts, no accountability, just screenshots and arguments.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="pain-card" data-delay="120">
+                        <div class="pain-icon">🎭</div>
+                        <div>
+                            <h4>Opaque Society Fees</h4>
+                            <p>Members pay up blind. Treasurers juggle spreadsheets. Zero auditability.</p>
+                        </div>
+                    </div>
+                    <div class="pain-card" data-delay="240">
+                        <div class="pain-icon">📚</div>
+                        <div>
+                            <h4>Second-Hand Risk</h4>
+                            <p>No escrow, no receipt. Buying a textbook means trusting a stranger completely.</p>
+                        </div>
+                    </div>
+                    <div class="pain-card" data-delay="360">
+                        <div class="pain-icon">🔓</div>
+                        <div>
+                            <h4>Privacy Exposure</h4>
+                            <p>UPI reveals your real name and bank. Students deserve pseudonymous payments.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ MARQUEE 2 ════════ -->
+    <div class="marquee-wrap marquee-tilt-r" id="mq2">
+        <div class="marquee-track" id="mqTrack2">
+            <span class="marquee-text filled">• Pera Wallet •</span>
+            <span class="marquee-text">Send ALGO</span>
+            <span class="marquee-text filled">• QR Payments •</span>
+            <span class="marquee-text">Transaction History</span>
+            <span class="marquee-text filled">• Pera Wallet •</span>
+            <span class="marquee-text">Send ALGO</span>
+            <span class="marquee-text filled">• QR Payments •</span>
+            <span class="marquee-text">Transaction History</span>
+        </div>
+    </div>
+
+    <!-- ════════ HOW IT WORKS ════════ -->
+    <div class="pin-wrap" id="howto-wrap">
+        <div class="pin-stage" id="howto-stage">
+            <div class="howto-inner">
+                <!-- Left: Steps -->
+                <div class="howto-left">
+                    <div>
+                        <div class="sec-tag reveal">How It Works</div>
+                        <h2 class="howto-title reveal d1">Three steps.<br><span class="serif">That's it.</span></h2>
+                    </div>
+                    <div class="howto-step active" data-step="1">
+                        <div class="step-num">1</div>
+                        <div class="step-info">
+                            <h4>Create Your Wallet</h4>
+                            <p>Connect via Pera Wallet in one tap. Your Algorand address becomes your campus identity.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="howto-step" data-step="2">
+                        <div class="step-num">2</div>
+                        <div class="step-info">
+                            <h4>Scan & Pay</h4>
+                            <p>Scan any AlgoPay QR code. Amount fills automatically. One tap to confirm.</p>
+                        </div>
+                    </div>
+                    <div class="howto-step" data-step="3">
+                        <div class="step-num">3</div>
+                        <div class="step-info">
+                            <h4>Transaction Done</h4>
+                            <p>3.3 seconds. Near-zero fees. On-chain receipt forever. That simple.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Right: Phone -->
+                <div class="phone-wrap">
+                    <div class="phone" id="howtoPhone">
+                        <div class="phone-notch"></div>
+                        <div class="phone-body">
+                            <!-- Screen 1: Create Wallet -->
+                            <div class="pscreen active" id="pscreen1">
+                                <div class="ps-icon">⬡</div>
+                                <div class="ps-heading">Connect Wallet</div>
+                                <div class="ps-sub">Link your Pera Wallet to start<br>making campus payments</div>
+                                <div class="ps-addr">ALGO...X4KD7Q</div>
+                                <div class="ps-connect-btn">Connect Pera →</div>
+                            </div>
+                            <!-- Screen 2: QR Scan -->
+                            <div class="pscreen" id="pscreen2">
+                                <div class="ps-sub">SCANNING</div>
+                                <div class="qr-frame">
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell off"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-cell"></div>
+                                    <div class="qr-scanline"></div>
+                                </div>
+                                <div class="ps-target">canteen.algo</div>
+                                <div class="ps-amount">45.00 ALGO</div>
+                            </div>
+                            <!-- Screen 3: Done -->
+                            <div class="pscreen" id="pscreen3">
+                                <div class="ps-check">✓</div>
+                                <div class="ps-heading">Payment Sent!</div>
+                                <div class="ps-sub">Transaction confirmed on Algorand</div>
+                                <div class="ps-detail"><span>Amount</span><span class="val">45.00 ALGO</span></div>
+                                <div class="ps-detail"><span>Fee</span><span class="val">0.001 ALGO</span></div>
+                                <div class="ps-detail"><span>Time</span><span class="val">3.3s</span></div>
+                                <div class="ps-txid">TxID: 7XKRJ...M4QPY</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ FEATURES ════════ -->
+    <div class="pin-wrap" id="feat-wrap">
+        <div class="pin-stage" id="feat-stage">
+            <div class="feat-inner">
+                <div class="feat-header">
+                    <h2 class="feat-title reveal">Five modules.<br><span class="serif">One wallet.</span></h2>
+                    <p class="feat-sub reveal d2">Everything students need — as simple as UPI, powered by Algorand.</p>
+                </div>
+                <div class="feat-grid" id="featGrid">
+                    <div class="feat-card wide" data-delay="0">
+                        <div class="feat-icon">🔗</div>
+                        <h3>Wallet Connect</h3>
+                        <p>One-tap Pera Wallet via WalletConnect v2. Non-custodial — your keys never leave your wallet.
+                        </p>
+                        <span class="feat-chip">@perawallet/connect</span>
+                    </div>
+                    <div class="feat-card" data-delay="120">
+                        <div class="feat-icon">↗️</div>
+                        <h3>Send ALGO</h3>
+                        <p>Instant P2P transfers. ~0.001 ALGO fee. 3.3s finality.</p>
+                        <span class="feat-chip">algosdk payment txn</span>
+                    </div>
+                    <div class="feat-card" data-delay="180">
+                        <div class="feat-icon">📊</div>
+                        <h3>Balance Dashboard</h3>
+                        <p>Live ALGO balance via Algonode API. Refreshes every block.</p>
+                        <span class="feat-chip">algonode.io</span>
+                    </div>
+                    <div class="feat-card" data-delay="240">
+                        <div class="feat-icon">📱</div>
+                        <h3>QR Payments</h3>
+                        <p>Generate QR, scan to pay. Zero friction, zero typos.</p>
+                        <span class="feat-chip">react-qr-code</span>
+                    </div>
+                    <div class="feat-card" data-delay="300">
+                        <div class="feat-icon">📜</div>
+                        <h3>Transaction History</h3>
+                        <p>Full on-chain history via Algorand Indexer. Every payment permanent.</p>
+                        <span class="feat-chip">Algorand Indexer API</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ MARQUEE 3 ════════ -->
+    <div class="marquee-wrap marquee-tilt" id="mq3">
+        <div class="marquee-track" id="mqTrack3">
+            <span class="marquee-text">Why Algorand?</span>
+            <span class="marquee-text filled">• Near-Zero Fees •</span>
+            <span class="marquee-text">6000 TPS</span>
+            <span class="marquee-text filled">• 3.3s Finality •</span>
+            <span class="marquee-text">Why Algorand?</span>
+            <span class="marquee-text filled">• Near-Zero Fees •</span>
+            <span class="marquee-text">6000 TPS</span>
+            <span class="marquee-text filled">• 3.3s Finality •</span>
+        </div>
+    </div>
+
+    <!-- ════════ STATS ════════ -->
+    <div class="pin-wrap" id="stats-wrap">
+        <div class="pin-stage" id="stats-stage">
+            <div class="stats-inner">
+                <div class="sec-tag reveal" style="margin-bottom:16px">Why Algorand</div>
+                <h2 class="stats-title reveal d1">Built for <span class="serif">real money</span></h2>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card" data-delay="0">
+                        <div class="stat-val" data-target="0.08" data-prefix="~₹" data-decimals="2">~₹0</div>
+                        <div class="stat-label">Per Transaction</div>
+                        <div class="stat-sub">≈ 0.001 ALGO fee</div>
+                    </div>
+                    <div class="stat-card" data-delay="120">
+                        <div class="stat-val" data-target="6000" data-decimals="0">0</div>
+                        <div class="stat-label">TPS Throughput</div>
+                        <div class="stat-sub">handles any campus load</div>
+                    </div>
+                    <div class="stat-card" data-delay="200">
+                        <div class="stat-val" data-target="3.3" data-suffix="s" data-decimals="1">0s</div>
+                        <div class="stat-label">Block Finality</div>
+                        <div class="stat-sub">faster than UPI callback</div>
+                    </div>
+                    <div class="stat-card" data-delay="280">
+                        <div class="stat-val" data-static="PPoS">PPoS</div>
+                        <div class="stat-label">Pure Proof-of-Stake</div>
+                        <div class="stat-sub">no forks, ever</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ CTA ════════ -->
+    <div class="pin-wrap" id="cta-wrap">
+        <div class="pin-stage" id="cta-stage">
+            <div class="cta-inner">
+                <div class="cta-glow"></div>
+                <div class="sec-tag reveal" style="margin-bottom:16px">CryptoForge Hackathon · Problem #1</div>
+                <h2 class="cta-title reveal d1">Ready to<br><span class="serif">go on-chain?</span></h2>
+                <p class="cta-desc reveal d2">Browse the source, try the live demo on Algorand TestNet, and bring
+                    transparent payments to your campus.</p>
+                <div class="cta-btns reveal d3">
+                    <a href="https://github.com/manyaaaa28/CryptoForge" target="_blank" class="btn btn-primary"><svg
+                            width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.744.083-.73.083-.73 1.205.085 1.84 1.238 1.84 1.238 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.605-2.665-.3-5.467-1.332-5.467-5.93 0-1.31.468-2.38 1.235-3.22-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.23A11.5 11.5 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.29-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.233 1.91 1.233 3.22 0 4.61-2.807 5.625-5.48 5.92.43.372.823 1.102.823 2.222 0 1.606-.015 2.896-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.298 24 12c0-6.63-5.37-12-12-12z" />
+                        </svg>GitHub Repo</a>
+                    <a href="#" class="btn btn-outline"><svg width="14" height="14" fill="none" stroke="currentColor"
+                            stroke-width="2.5" viewBox="0 0 24 24">
+                            <polygon points="5 3 19 12 5 21" />
+                        </svg>Live Demo</a>
+                </div>
+                <div class="tech-pills" id="techPills">
+                    <div class="tech-pill" data-delay="0">⚛️ React + Vite <span>Frontend</span></div>
+                    <div class="tech-pill" data-delay="60">🔷 algosdk JS <span>SDK</span></div>
+                    <div class="tech-pill" data-delay="120">🔐 Pera Wallet <span>Auth</span></div>
+                    <div class="tech-pill" data-delay="180">⛓ Algorand TestNet <span>Network</span></div>
+                    <div class="tech-pill" data-delay="240">📡 Algonode <span>Node</span></div>
+                    <div class="tech-pill" data-delay="300">🎨 Tailwind CSS <span>Style</span></div>
+                    <div class="tech-pill" data-delay="360">🚀 Vercel <span>Deploy</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="foot-logo">
+            <div class="foot-mark"></div>AlgoPay Campus
+        </div>
+        <p>CryptoForge Hackathon · Problem Statement #1 · Built on Algorand</p>
+    </footer>
+
+    <script>
+        (function () {
+
+            /* ── Touch ── */
+            if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+                document.documentElement.classList.add('touch');
+                document.getElementById('dot').style.display = 'none';
+                document.getElementById('ring').style.display = 'none';
+            }
+
+            /* ── Cursor ── */
+            const dot = document.getElementById('dot'), ring = document.getElementById('ring');
+            let mx = 0, my = 0, rx = 0, ry = 0;
+            document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.left = mx + 'px'; dot.style.top = my + 'px' });
+            (function ar() { rx += (mx - rx) * .12; ry += (my - ry) * .12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(ar) })();
+            document.querySelectorAll('a,button,.feat-card,.tech-pill,.pain-card,.stat-card,.p-btn').forEach(el => {
+                el.addEventListener('mouseenter', () => document.body.classList.add('hov'));
+                el.addEventListener('mouseleave', () => document.body.classList.remove('hov'));
+            });
+
+            /* ── Particles ── */
+            const cv = document.getElementById('canvas'), ctx = cv.getContext('2d');
+            let W, H, pts = [];
+            function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight }
+            resize(); window.addEventListener('resize', resize);
+            class Pt {
+                constructor() { this.reset() }
+                reset() { this.x = Math.random() * W; this.y = Math.random() * H; this.vx = (Math.random() - .5) * .25; this.vy = (Math.random() - .5) * .25; this.r = Math.random() * 1.2 + .25; this.a = Math.random() * .25 + .06; this.c = Math.random() > .5 ? '37,99,255' : '0,212,255' }
+                update() { this.x += this.vx; this.y += this.vy; if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset() }
+                draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(${this.c},${this.a})`; ctx.fill() }
+            }
+            for (let i = 0; i < 70; i++)pts.push(new Pt);
+            (function loop() {
+                ctx.clearRect(0, 0, W, H); pts.forEach(p => { p.update(); p.draw() });
+                for (let i = 0; i < pts.length; i++)for (let j = i + 1; j < pts.length; j++) {
+                    const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, d = Math.sqrt(dx * dx + dy * dy);
+                    if (d < 100) { ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.strokeStyle = `rgba(37,99,255,${(1 - d / 100) * .06})`; ctx.lineWidth = .4; ctx.stroke() }
+                }
+                requestAnimationFrame(loop);
+            })();
+
+            /* ── Hex rings ── */
+            const hrings = document.getElementById('hrings'), hexEls = [];
+            for (let i = 0; i < 8; i++) {
+                const p = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                p.setAttribute('fill', 'none');
+                p.setAttribute('stroke', i % 2 === 0 ? `rgba(37,99,255,${.1 - i * .01})` : `rgba(0,212,255,${.08 - i * .008})`);
+                p.setAttribute('stroke-width', i === 0 ? '1' : '.5');
+                hrings.appendChild(p); hexEls.push(p);
+            }
+            function setHex(p, cx, cy, r, a) {
+                const pts = Array.from({ length: 6 }, (_, k) => { const an = Math.PI / 180 * (60 * k - 30 + a); return `${(cx + r * Math.cos(an)).toFixed(1)},${(cy + r * Math.sin(an)).toFixed(1)}` }).join(' ');
+                p.setAttribute('points', pts);
+            }
+            function updateHex(f) {
+                hexEls.forEach((p, i) => {
+                    const r = (40 + i * 52) * (1 + f * .4), a = f * (i % 2 === 0 ? 20 : -15);
+                    setHex(p, 400, 300, r, a);
+                    p.setAttribute('opacity', String(Math.max(1 - f * 1.5 - i * .05, 0)));
+                });
+            }
+            updateHex(0);
+
+            /* ── Hero text ── */
+            const h1 = document.getElementById('heroH1');
+            const words = [{ t: 'Algo', s: false }, { t: 'Pay', s: true }, { t: 'br' }, { t: 'Campus', s: false }];
+            let del = .3;
+            words.forEach(w => {
+                if (w.t === 'br') { h1.appendChild(document.createElement('br')); return }
+                const sp = document.createElement('span'); sp.classList.add('word');
+                if (w.s) sp.classList.add('serif');
+                sp.textContent = w.t; sp.style.animationDelay = del + 's'; del += .2;
+                h1.appendChild(sp);
+            });
+
+            /* ── Scroll progress helper ── */
+            function scrollProgress(wrap) {
+                const rect = wrap.getBoundingClientRect();
+                const h = wrap.offsetHeight - innerHeight;
+                if (h <= 0) return 0;
+                return Math.min(Math.max(-rect.top / h, 0), 1);
+            }
+
+            /* ── Staggered reveal within pinned section ── */
+            function revealChildren(wrap, selector, thresholdStart, thresholdEnd) {
+                const p = scrollProgress(wrap);
+                const els = wrap.querySelectorAll(selector);
+                els.forEach((el, i) => {
+                    const delay = parseInt(el.dataset.delay || 0) / 1000;
+                    const localP = (p - thresholdStart - delay) / (thresholdEnd - thresholdStart);
+                    if (localP > 0) el.classList.add('visible');
+                });
+            }
+
+            /* ── Main scroll ── */
+            const bar = document.getElementById('bar'), nav = document.getElementById('nav');
+            const heroContent = document.getElementById('hero-content');
+            const heroWrap = document.getElementById('hero-wrap');
+            const probWrap = document.getElementById('prob-wrap');
+            const howtoWrap = document.getElementById('howto-wrap'), howtoPhone = document.getElementById('howtoPhone');
+            const howtoSteps = document.querySelectorAll('.howto-step');
+            const pscreens = document.querySelectorAll('.pscreen');
+            let currentStep = 0;
+            const featWrap = document.getElementById('feat-wrap');
+            const statsWrap = document.getElementById('stats-wrap');
+            const ctaWrap = document.getElementById('cta-wrap');
+            const mqTrack1 = document.getElementById('mqTrack1');
+            const mqTrack2 = document.getElementById('mqTrack2');
+            const mqTrack3 = document.getElementById('mqTrack3');
+
+            /* ── Intro hex elements ── */
+            const introWrap = document.getElementById('intro-wrap');
+            const introStage = document.getElementById('intro-stage');
+            const introHex = document.getElementById('introHex');
+            const introText = document.getElementById('introText');
+            const introScroll = document.getElementById('introScroll');
+            let introDone = false;
+
+            let ticking = false;
+            let countersStarted = false;
+
+            function onScroll() {
+                if (ticking) return; ticking = true;
+                requestAnimationFrame(() => {
+                    const s = scrollY, total = document.documentElement.scrollHeight - innerHeight;
+                    bar.style.width = (s / total * 100) + '%';
+                    nav.classList.toggle('scrolled', s > 60);
+
+                    /* ── Intro hex zoom ── */
+                    if (!introDone) {
+                        const ip = scrollProgress(introWrap);
+                        // Scale hex from 1x to 60x (covers entire viewport)
+                        const ease = ip < .05 ? 0 : Math.pow((ip - .05) / .95, 2.0);
+                        const scale = 1 + ease * 59;
+                        introHex.style.transform = `scale(${scale})`;
+                        // Fade text out quickly
+                        const txtFade = Math.max(1 - ip * 6, 0);
+                        introText.style.opacity = String(txtFade);
+                        introText.style.transform = `translateY(${ip * -40}px)`;
+                        // Fade scroll hint
+                        introScroll.style.opacity = String(Math.max(1 - ip * 8, 0));
+                        // When hex covers screen, hide intro
+                        if (ip >= .88) {
+                            introDone = true;
+                            introStage.classList.add('done');
+                            /* Collapse intro-wrap and snap scroll so no blank gap */
+                            const introH = introWrap.offsetHeight;
+                            introWrap.classList.add('collapsed');
+                            window.scrollBy(0, -introH);
+                        }
+                    }
+
+                    /* ── Hero section parallax ── */
+                    const hp = scrollProgress(heroWrap);
+                    updateHex(hp);
+                    if (hp > .7) {
+                        const fadeP = (hp - .7) / .3;
+                        heroContent.style.transform = `translateY(${fadeP * -60}px)`;
+                        heroContent.style.opacity = String(Math.max(1 - fadeP * 1.5, 0));
+                    } else {
+                        heroContent.style.transform = '';
+                        heroContent.style.opacity = '1';
+                    }
+
+                    /* Marquees — scroll-driven horizontal motion */
+                    mqTrack1.style.transform = `translateX(${-s * .15}px)`;
+                    mqTrack2.style.transform = `translateX(${s * .1 - 200}px)`;
+                    mqTrack3.style.transform = `translateX(${-s * .12 + 100}px)`;
+
+                    /* Problem: pain cards slide in */
+                    revealChildren(probWrap, '.pain-card', .15, .55);
+
+                    /* How-To: step highlight + phone screen crossfade */
+                    const htp = scrollProgress(howtoWrap);
+                    let newStep;
+                    if (htp < .33) newStep = 0;
+                    else if (htp < .63) newStep = 1;
+                    else newStep = 2;
+                    if (newStep !== currentStep) {
+                        currentStep = newStep;
+                        howtoSteps.forEach((s, i) => s.classList.toggle('active', i === newStep));
+                        pscreens.forEach((s, i) => s.classList.toggle('active', i === newStep));
+                    }
+
+                    /* Features: cards */
+                    revealChildren(featWrap, '.feat-card', .1, .5);
+
+                    /* Stats: cards pop in + counters */
+                    revealChildren(statsWrap, '.stat-card', .1, .45);
+                    const stp = scrollProgress(statsWrap);
+                    if (stp > .15 && !countersStarted) {
+                        countersStarted = true;
+                        document.querySelectorAll('.stat-val[data-target]').forEach(el => {
+                            const target = parseFloat(el.dataset.target);
+                            const prefix = el.dataset.prefix || '';
+                            const suffix = el.dataset.suffix || '';
+                            const dec = parseInt(el.dataset.decimals) || 0;
+                            const dur = 2000, start = performance.now();
+                            function tick(now) {
+                                const p = Math.min((now - start) / dur, 1);
+                                const e = 1 - Math.pow(1 - p, 3);
+                                const v = e * target;
+                                el.textContent = prefix + (dec === 0 ? Math.floor(v).toLocaleString() : v.toFixed(dec)) + suffix;
+                                if (p < 1) requestAnimationFrame(tick);
+                            }
+                            requestAnimationFrame(tick);
+                        });
+                    }
+
+                    /* CTA: tech pills */
+                    revealChildren(ctaWrap, '.tech-pill', .15, .5);
+
+                    ticking = false;
+                });
+            }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+
+            /* ── Reveal via IntersectionObserver ── */
+            const revObs = new IntersectionObserver(entries => {
+                entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revObs.unobserve(e.target) } });
+            }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+            document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+            /* ── 3D Tilt on feature cards ── */
+            document.querySelectorAll('.feat-card').forEach(c => {
+                c.addEventListener('mousemove', e => {
+                    const r = c.getBoundingClientRect();
+                    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+                    c.style.transform = `perspective(800px) rotateY(${x * 10}deg) rotateX(${-y * 7}deg) translateZ(4px)`;
+                    c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+                    c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+                });
+                c.addEventListener('mouseleave', () => { c.style.transform = '' });
+            });
+
+            /* ── Magnetic buttons ── */
+            document.querySelectorAll('.btn,.nav-btn').forEach(b => {
+                b.addEventListener('mousemove', e => {
+                    const r = b.getBoundingClientRect();
+                    const x = (e.clientX - r.left - r.width / 2) * .2, y = (e.clientY - r.top - r.height / 2) * .2;
+                    b.style.transform = `translate(${x}px,${y}px) scale(1.05)`;
+                });
+                b.addEventListener('mouseleave', () => { b.style.transform = '' });
+            });
+
+            /* ── Phone glow ── */
+            (function gl() {
+                if (howtoPhone) { const g = .15 + Math.sin(Date.now() * .0015) * .07; howtoPhone.style.boxShadow = `0 40px 80px rgba(0,0,0,.6), 0 0 50px rgba(37,99,255,${g})` }
+                requestAnimationFrame(gl);
+            })();
+
+            /* ── Mobile menu ── */
+            const hamburger = document.getElementById('hamburger'), mobileMenu = document.getElementById('mobileMenu');
+            hamburger.addEventListener('click', () => {
+                hamburger.classList.toggle('active'); mobileMenu.classList.toggle('open');
+                document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+            });
+            document.querySelectorAll('.mob-link').forEach(a => {
+                a.addEventListener('click', () => { hamburger.classList.remove('active'); mobileMenu.classList.remove('open'); document.body.style.overflow = '' });
+            });
+
+            window.addEventListener('resize', () => { resize(); onScroll() });
+
+        })();
+    </script>
+</body>
+
+</html>
